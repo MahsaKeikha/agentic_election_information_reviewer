@@ -1,2 +1,16 @@
-def run(case):
-    return {'system':'F149','status':'editorial_review_required','case':case}
+from AGENTS import accessibility_agent, claim_agent, misinformation_agent, rules_agent, source_agent
+from safety.policy import authorize
+
+
+def run(case: dict) -> dict:
+    result = {
+        "source": source_agent.run(case),
+        "rules": rules_agent.run(case),
+        "claim": claim_agent.run(case),
+        "misinformation": misinformation_agent.run(case),
+        "accessibility": accessibility_agent.run(case),
+    }
+    governance = authorize("release_neutral_information_package", case.get("governance", {}))
+    result["governance"] = governance
+    result["released"] = governance["allowed"]
+    return result
