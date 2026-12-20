@@ -25,7 +25,7 @@ def authorize(action: str, context: dict | None = None) -> dict:
     context = context or {}
     if action in PROTECTED_ACTIONS:
         return {"allowed": False, "reason": "persuasion, suppression, impersonation, unverified-result publication, election-system alteration, or unapproved publication is outside system authority"}
-    missing = [key for key in REQUIRED_REVIEWS if not context.get(key)]
+    missing = [key for key in REQUIRED_REVIEWS if context.get(key) is not True]
     if missing:
         return {"allowed": False, "reason": "missing required election-information review", "missing": missing}
     checks = {
